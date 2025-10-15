@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # Grafana Tempo - Distributed Tracing
+  tempo:
+    image: grafana/tempo:latest
+    command: [ "-config.file=/etc/tempo.yaml" ]
+    volumes:
+      - ./tempo-config.yml:/etc/tempo.yaml
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"   # Tempo HTTP
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    networks:
+      - observability
+
+  # Grafana Pyroscope - Continuous Profiling
+  pyroscope:
+    image: grafana/pyroscope:latest
+    command: [ "server" ]
+    ports:
+      - "4040:4040"
+    volumes:
+      - pyroscope-data:/var/lib/pyroscope
+    networks:
+      - observability
+
+  # Prometheus - Metrics
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - observability
+
+  # Grafana - Visualization
+  grafana:
+    image: grafana/grafana-enterprise:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana-config/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+      - ./grafana-config/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml
+      - ./grafana-config:/etc/grafana/dashboards
+    networks:
+      - observability
+    depends_on:
+      - tempo
+      - pyroscope
+      - prometheus
+
+  # .NET Application with Pyroscope Profiling
+  app:
+    platform: linux/amd64  # Force x64 architecture for Pyroscope profiler
+    build:
+      context: .
+      dockerfile: Dockerfile
+      platforms:
+        - linux/amd64
+    ports:
+      - "9000:8080"
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - PYROSCOPE_SERVER_ADDRESS=http://pyroscope:4040
+      - PYROSCOPE_APPLICATION_NAME=PyroscopeDemo
+      - PYROSCOPE_LABELS=service_name=PyroscopeDemo,environment=docker
+    networks:
+      - observability
+    depends_on:
+      - tempo
+      - pyroscope
+
+networks:
+  observability:
+    driver: bridge
+
+volumes:
+  tempo-data:
+  pyroscope-data:
+  prometheus-data:
+  grafana-data:

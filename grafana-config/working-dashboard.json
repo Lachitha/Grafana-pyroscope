@@ -1,0 +1,77 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Working Trace-Profiling Dashboard with Tempo",
+    "tags": ["observability", "dotnet", "pyroscope", "tempo"],
+    "timezone": "",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Recent Traces",
+        "type": "traces", 
+        "gridPos": {"h": 12, "w": 24, "x": 0, "y": 0},
+        "targets": [
+          {
+            "datasource": {"type": "tempo", "uid": "tempo"},
+            "queryType": "",
+            "query": "{ service.name = \"PyroscopeDemo\" }",
+            "limit": 20,
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showTraceId": true,
+          "showTime": true,
+          "showLabels": true,
+          "showDuration": true,
+          "showService": true
+        }
+      },
+      {
+        "id": 2,
+        "title": "CPU Profiling Data",
+        "type": "flamegraph",
+        "gridPos": {"h": 12, "w": 24, "x": 0, "y": 12},
+        "targets": [
+          {
+            "datasource": {"type": "grafana-pyroscope-datasource", "uid": "pyroscope"},
+            "labelSelector": "{service_name=\"PyroscopeDemo\"}",
+            "profileTypeId": "process_cpu:cpu:nanoseconds:cpu:nanoseconds",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Request Metrics", 
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+        "targets": [
+          {
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "expr": "increase(dotnet_http_requests_received_total[5m])",
+            "legendFormat": "Total Requests",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Memory Usage",
+        "type": "stat", 
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+        "targets": [
+          {
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "expr": "dotnet_process_memory_working_set_bytes",
+            "legendFormat": "Working Set",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "time": {"from": "now-30m", "to": "now"},
+    "refresh": "5s"
+  },
+  "overwrite": true
+}

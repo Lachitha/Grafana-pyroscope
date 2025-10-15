@@ -1,0 +1,14 @@
+targets:
+  - job_name: "dotnet-app"
+    enabled_profiles: [cpu, alloc, lock, exception, wall, itimer]
+    spy_name: "dotnetspy"
+    application_name: "pyroscope-demo-app"
+    sample_rate: 100
+    targets:
+      - "localhost:5000"
+    labels:
+      environment: "development"
+      service: "weather-api"
+      version: "1.0.0"
+    scrape_interval: "15s"
+    scrape_timeout: "10s"

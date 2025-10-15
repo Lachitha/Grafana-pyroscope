@@ -1,0 +1,90 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Trace-Profiling Correlation Dashboard",
+    "tags": ["observability", "dotnet", "pyroscope", "jaeger", "correlation"],
+    "timezone": "",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Traces (Click to drill down)",
+        "type": "traces",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0},
+        "targets": [
+          {
+            "datasource": {"type": "jaeger", "uid": "jaeger"},
+            "service": "PyroscopeDemo",
+            "operation": "All",
+            "limit": 50,
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showTraceId": true,
+          "showTime": true,
+          "showTags": true,
+          "showDuration": true
+        }
+      },
+      {
+        "id": 2,
+        "title": "CPU Profiling - Active During Traces",
+        "type": "flamegraph",
+        "gridPos": {"h": 12, "w": 24, "x": 0, "y": 8},
+        "targets": [
+          {
+            "datasource": {"type": "grafana-pyroscope-datasource", "uid": "pyroscope"},
+            "labelSelector": "{service_name=\"PyroscopeDemo\"}",
+            "profileTypeId": "dotnet:cpu:samples:count:",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Memory Allocations During Traces",
+        "type": "flamegraph",
+        "gridPos": {"h": 12, "w": 24, "x": 0, "y": 20},
+        "targets": [
+          {
+            "datasource": {"type": "grafana-pyroscope-datasource", "uid": "pyroscope"},
+            "labelSelector": "{service_name=\"PyroscopeDemo\"}",
+            "profileTypeId": "dotnet:alloc_objects:count:",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Request Rate vs CPU Usage",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 32},
+        "targets": [
+          {
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "expr": "rate(http_requests_received_total[1m])",
+            "legendFormat": "Request Rate",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Memory Usage During Operations",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 32},
+        "targets": [
+          {
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "expr": "dotnet_gc_heap_total_allocated_bytes",
+            "legendFormat": "Total Allocated",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "time": {"from": "now-15m", "to": "now"},
+    "refresh": "5s"
+  },
+  "overwrite": true
+}

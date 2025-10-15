@@ -1,0 +1,6 @@
+@PyroscopeDemo_HostAddress = http://localhost:5248
+
+GET {{PyroscopeDemo_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,88 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Tempo Traces Dashboard",
+    "tags": ["tempo", "tracing", "pyroscope", "dotnet"],
+    "timezone": "",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Tempo Traces",
+        "type": "table",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0},
+        "targets": [
+          {
+            "datasource": {
+              "type": "tempo",
+              "uid": "tempo"
+            },
+            "query": "{}",
+            "queryType": "traceql",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showHeader": true
+        },
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "displayMode": "auto"
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Service Map", 
+        "type": "nodeGraph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "datasource": {
+              "type": "tempo", 
+              "uid": "tempo"
+            },
+            "queryType": "serviceMap",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Pyroscope CPU Profile",
+        "type": "flamegraph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "targets": [
+          {
+            "datasource": {
+              "type": "grafana-pyroscope-datasource",
+              "uid": "pyroscope"
+            },
+            "labelSelector": "{service_name=\"PyroscopeDemo\"}",
+            "profileTypeId": "process_cpu:cpu:nanoseconds:cpu:nanoseconds",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-5m",
+      "to": "now"
+    },
+    "timepicker": {},
+    "templating": {
+      "list": []
+    },
+    "annotations": {
+      "list": []
+    },
+    "refresh": "5s",
+    "schemaVersion": 39,
+    "links": [],
+    "liveNow": false
+  },
+  "folderUid": "",
+  "overwrite": true
+}

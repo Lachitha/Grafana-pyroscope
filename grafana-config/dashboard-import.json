@@ -1,0 +1,68 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Complete .NET Observability Stack",
+    "tags": ["observability", "dotnet", "pyroscope", "jaeger"],
+    "timezone": "",
+    "panels": [
+      {
+        "id": 1,
+        "title": "HTTP Request Rate",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "expr": "rate(dotnet_http_requests_received_total[5m])",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Application Memory Usage",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "datasource": {"type": "prometheus", "uid": "prometheus"},
+            "expr": "dotnet_gc_memory_total_available_bytes",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Distributed Traces",
+        "type": "traces",
+        "gridPos": {"h": 12, "w": 24, "x": 0, "y": 8},
+        "targets": [
+          {
+            "datasource": {"type": "jaeger", "uid": "jaeger"},
+            "service": "PyroscopeDemo",
+            "operation": "All",
+            "limit": 20,
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "CPU Profiling - Flame Graph",
+        "type": "flamegraph",
+        "gridPos": {"h": 12, "w": 24, "x": 0, "y": 20},
+        "targets": [
+          {
+            "datasource": {"type": "grafana-pyroscope-datasource", "uid": "pyroscope"},
+            "labelSelector": "{service_name=\"PyroscopeDemo\"}",
+            "profileTypeId": "dotnet:cpu:samples:count:",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "time": {"from": "now-5m", "to": "now"},
+    "refresh": "5s"
+  },
+  "overwrite": true
+}
